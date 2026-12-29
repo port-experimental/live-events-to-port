@@ -39,7 +39,7 @@ flowchart LR
   S -- "consume, commit after upsert" --> T
   S -. "schema by id" .-> SR
   S -- "POST /v1/blueprints/{bp}/entities?upsert=true&merge=true" --> PORT
-  S -- "poison / 4xx" --> D
+  S -- "poison / rejected entity" --> D
 ```
 
 Every arrow starts inside your network. Nothing calls in.
@@ -140,7 +140,7 @@ All config is environment variables. See [`.env.example`](.env.example).
 | `GITHUB_TOKEN` | poller | | Used only if no App is set |
 | `GITHUB_API_URL` | poller | `https://api.github.com` | GHES: `https://host/api/v3` |
 | `POLL_INTERVAL_SECONDS` | poller | 60 | `X-Poll-Interval` wins if larger |
-| `BACKFILL_DAYS` | poller | 7 | First run only |
+| `BACKFILL_DAYS` | poller | 7 | First run only. PRs and workflow runs; repositories are always sent in full |
 | `CHECKPOINT_FILE` | poller | `/data/checkpoints.json` | |
 | `AVRO_AUTO_REGISTER` | poller | false | |
 | `KAFKA_GROUP_ID` | sink | `live-events-to-port-sink` | Must match the Terraform ACL prefix |
@@ -164,11 +164,12 @@ All config is environment variables. See [`.env.example`](.env.example).
   out, the sink seeks back to the same offset and tries again. Port being down delays
   data. It doesn't lose it.
 - **DLQ**: undecodable messages, records that don't map to a valid entity, and other
-  `4xx` responses go to `github.dlq.v1` with the original key and value and headers
+  `4xx` responses (such as `400` or `422`) go to `github.dlq.v1` with the original key and value and headers
   `x-error-type`, `x-error-message`, `x-source-topic`, `x-source-partition`,
   `x-source-offset`, `x-http-status`. If the DLQ write fails, the sink crashes rather
   than commit.
-- **Fatal config errors**: if Port rejects the client credentials, the sink exits
+- **Fatal config errors**: if Port rejects the client credentials, or answers an upsert
+  with `403` or `404` (missing permission or blueprint), the sink exits without committing
   instead of sending every message to the DLQ.
 - **Token**: Port tokens come from `POST /v1/auth/access_token` and are cached until 5
   minutes before `expiresIn` runs out.
@@ -189,7 +190,8 @@ Use `--to-datetime 2026-12-01T00:00:00.000` to replay from a point in time. With
 `source_cleanup_policy = "delete"`, replay reaches back as far as `retention_ms`.
 
 To re-read GitHub instead, stop the poller and delete its entry (or the whole file) in
-`CHECKPOINT_FILE`. It backfills `BACKFILL_DAYS`.
+`CHECKPOINT_FILE`. It re-sends every repository, and PRs and
+workflow runs from the last `BACKFILL_DAYS`.
 
 ## Operations
 

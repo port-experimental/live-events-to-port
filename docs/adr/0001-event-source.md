@@ -100,7 +100,8 @@ temp file + fsync + rename:
 
 1. Poll with `If-None-Match: etag`. A `304` means nothing changed.
 2. On `200`, keep items with `updated_at > since`, or `== since` with an id not in
-   `seen` (several items can share a timestamp).
+   `seen` (several items can share a timestamp). For workflow runs, `seen` also holds
+   status and conclusion, so a change within the same second isn't missed.
 3. Produce them, then `flush()`. If any record isn't acknowledged, stop. The cursor
    doesn't move, and the next poll re-sends. The sink's upserts are idempotent.
 4. Only then save the new `etag`, `since` and `seen`.
