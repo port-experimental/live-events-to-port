@@ -173,10 +173,13 @@ class Poller:
         if page.status == 304:
             return 0
         first_etag, fresh, listed = page.etag, [], []
+        allowed = {r.lower() for r in self.repos} if self.explicit_repos else None
         while True:
             items = page.body.get(ep.items_key) if ep.items_key else page.body
             if not isinstance(items, list):
                 raise GitHubError(f"unexpected response shape from {ep.path}")
+            if ep.kind is REPOSITORY and allowed is not None:
+                items = [i for i in items if i.get("full_name", "").lower() in allowed]
             listed += items
             new, reached_old = select_new(items, ep.ts, since, seen)
             fresh += new

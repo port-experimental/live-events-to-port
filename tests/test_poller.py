@@ -150,6 +150,15 @@ def test_repo_discovery_skips_archived(tmp_path, gh_fixture):
     assert len(poller.endpoints()) == 5
 
 
+def test_explicit_repos_filters_repository_emissions(tmp_path, gh_fixture):
+    path = "/orgs/acme/repos"
+    gh = FakeGitHub({path: Page(200, gh_fixture(path[1:]), '"r1"', None, None)})
+    sink = Sink()
+    poller = make_poller(gh, tmp_path, sink, repos=("acme/payments-api",))
+    assert poller.poll(repos_endpoint("acme")) == 1
+    assert sink.records == ["acme/payments-api"]
+
+
 def test_unexpected_shape_raises(tmp_path):
     ep = repo_endpoints("acme/payments-api")[1]
     gh = FakeGitHub({ep.path: Page(200, {"message": "nope"}, None, None, None)})
