@@ -5,7 +5,7 @@ import signal
 import threading
 
 from . import config, mapping
-from .port import PortAuthError, PortClient, PortError
+from .port import PortAuthError, PortClient, PortConfigError, PortError
 from .retry import Stopped, TokenBucket, backoff_delay
 
 log = logging.getLogger("live_events_to_port.sink")
@@ -200,8 +200,8 @@ def main() -> None:
                 log.warning("consumer error: %s", msg.error())
                 continue
             processor.handle(msg)
-    except PortAuthError:
-        log.exception("Port credentials rejected; exiting")
+    except (PortAuthError, PortConfigError):
+        log.exception("Port auth or configuration error; exiting")
         raise
     finally:
         consumer.close()

@@ -3,7 +3,7 @@ import json
 import httpx
 import pytest
 
-from live_events_to_port.port import PortAuthError, PortClient, PortError
+from live_events_to_port.port import PortAuthError, PortClient, PortConfigError, PortError
 
 ENTITY = {"identifier": "acme/api", "title": "api", "properties": {}, "relations": {}}
 
@@ -123,7 +123,6 @@ def _with_upsert_response(resp_or_exc):
         (503, {}, True, None),
         (500, {}, True, None),
         (400, {}, False, None),
-        (404, {}, False, None),
         (422, {}, False, None),
     ],
 )
@@ -134,6 +133,13 @@ def test_status_classification(status, headers, retryable, retry_after):
     assert err.value.status == status
     assert err.value.retryable is retryable
     assert err.value.retry_after == retry_after
+
+
+@pytest.mark.parametrize("status", [403, 404])
+def test_upsert_403_and_404_are_fatal_config_errors(status):
+    port = _with_upsert_response(httpx.Response(status, json={"ok": False}))
+    with pytest.raises(PortConfigError):
+        port.upsert("bp", ENTITY)
 
 
 def test_network_error_is_retryable():

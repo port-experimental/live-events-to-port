@@ -25,6 +25,10 @@ class PortAuthError(Exception):
     """Port rejected the client credentials. Fatal: fix config, don't DLQ every message."""
 
 
+class PortConfigError(Exception):
+    """Port returned 403/404 on upsert (permissions or missing blueprint). Fatal."""
+
+
 def error_from_response(resp: httpx.Response) -> PortError:
     status = resp.status_code
     retry_after = parse_retry_after(resp.headers.get("retry-after"))
@@ -95,5 +99,10 @@ class PortClient:
         if resp.status_code == 401:
             self._token = None  # revoked or expired early: refetch on the next attempt
             raise PortError("Port returned 401, token refreshed", status=401, retryable=True)
+        if resp.status_code in (403, 404):
+            raise PortConfigError(
+                f"Port upsert failed with {resp.status_code} (check permissions/blueprints): "
+                f"{resp.text[:200]}"
+            )
         if not resp.is_success:
             raise error_from_response(resp)

@@ -3,7 +3,7 @@ import threading
 import pytest
 
 from live_events_to_port import mapping
-from live_events_to_port.port import PortError
+from live_events_to_port.port import PortConfigError, PortError
 from live_events_to_port.retry import TokenBucket
 from live_events_to_port.sink import Processor
 
@@ -185,3 +185,11 @@ def test_failed_dlq_write_raises_instead_of_committing():
     with pytest.raises(RuntimeError):
         p.handle(Msg())
     assert consumer.commits == []
+
+
+def test_port_config_error_propagates_without_dlq_or_commit():
+    port = FakePort(PortConfigError("missing blueprint"))
+    p, consumer, producer = processor(port)
+    with pytest.raises(PortConfigError):
+        p.handle(Msg())
+    assert producer.sent == [] and consumer.commits == []
