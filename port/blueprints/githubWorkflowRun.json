@@ -1,0 +1,65 @@
+{
+  "identifier": "githubWorkflowRun",
+  "title": "GitHub Workflow Run",
+  "icon": "Github",
+  "schema": {
+    "properties": {
+      "url": {
+        "title": "URL",
+        "type": "string",
+        "format": "url"
+      },
+      "workflowName": {
+        "title": "Workflow",
+        "type": "string"
+      },
+      "status": {
+        "title": "Status",
+        "type": "string"
+      },
+      "conclusion": {
+        "title": "Conclusion",
+        "type": "string"
+      },
+      "event": {
+        "title": "Trigger event",
+        "type": "string"
+      },
+      "branch": {
+        "title": "Branch",
+        "type": "string"
+      },
+      "headSha": {
+        "title": "Head SHA",
+        "type": "string"
+      },
+      "runNumber": {
+        "title": "Run number",
+        "type": "number"
+      },
+      "runAttempt": {
+        "title": "Run attempt",
+        "type": "number"
+      },
+      "createdAt": {
+        "title": "Created at",
+        "type": "string",
+        "format": "date-time"
+      },
+      "updatedAt": {
+        "title": "Updated at",
+        "type": "string",
+        "format": "date-time"
+      }
+    },
+    "required": []
+  },
+  "relations": {
+    "repository": {
+      "title": "Repository",
+      "target": "githubRepository",
+      "required": false,
+      "many": false
+    }
+  }
+}

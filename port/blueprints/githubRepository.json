@@ -1,0 +1,41 @@
+{
+  "identifier": "githubRepository",
+  "title": "GitHub Repository",
+  "icon": "Github",
+  "schema": {
+    "properties": {
+      "url": {
+        "title": "URL",
+        "type": "string",
+        "format": "url"
+      },
+      "description": {
+        "title": "Description",
+        "type": "string"
+      },
+      "defaultBranch": {
+        "title": "Default branch",
+        "type": "string"
+      },
+      "visibility": {
+        "title": "Visibility",
+        "type": "string"
+      },
+      "language": {
+        "title": "Language",
+        "type": "string"
+      },
+      "archived": {
+        "title": "Archived",
+        "type": "boolean"
+      },
+      "lastPush": {
+        "title": "Last push",
+        "type": "string",
+        "format": "date-time"
+      }
+    },
+    "required": []
+  },
+  "relations": {}
+}

@@ -1,0 +1,8 @@
+# Copy to terraform.tfvars (git-ignored). Pass the Cloud API key/secret via
+# TF_VAR_confluent_cloud_api_key / TF_VAR_confluent_cloud_api_secret instead of this file.
+name_prefix               = "live-events-to-port"
+cloud                     = "AWS"
+region                    = "eu-west-1"
+cluster_type              = "basic"
+stream_governance_package = "ESSENTIALS"
+partitions                = 3
