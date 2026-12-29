@@ -143,9 +143,11 @@ def test_paging_stops_at_already_delivered_items(tmp_path, gh_fixture):
 def test_repo_discovery_skips_archived(tmp_path, gh_fixture):
     path = "/orgs/acme/repos"
     gh = FakeGitHub({path: Page(200, gh_fixture(path[1:]), '"r1"', None, None)})
-    poller = make_poller(gh, tmp_path, Sink(), repos=())
-    # legacy-batch last changed before the backfill cursor, so it is not emitted.
-    assert poller.poll(repos_endpoint("acme")) == 2
+    sink = Sink()
+    poller = make_poller(gh, tmp_path, sink, repos=())
+    # All repos (including quiet/archived ones older than backfill_since) are emitted once.
+    assert poller.poll(repos_endpoint("acme")) == 3
+    assert "acme/legacy-batch" in sink.records
     assert poller.repos == ["acme/payments-api", "acme/web-portal"]
     assert len(poller.endpoints()) == 5
 

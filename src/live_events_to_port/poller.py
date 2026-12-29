@@ -161,7 +161,8 @@ class Poller:
 
     def poll(self, ep: Endpoint) -> int:
         """Poll one endpoint, deliver changes, then checkpoint. Returns records emitted."""
-        state = self.checkpoints.get(ep.key) or {"since": self.backfill_since, "seen": []}
+        default_since = None if ep.kind is REPOSITORY else self.backfill_since
+        state = self.checkpoints.get(ep.key) or {"since": default_since, "seen": []}
         since, seen = state.get("since"), set(state.get("seen", []))
         # Repo discovery needs the full list, which isn't kept across restarts.
         discovering = ep.kind is REPOSITORY and not self.explicit_repos and not self.repos
