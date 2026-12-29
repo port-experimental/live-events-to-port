@@ -1,0 +1,109 @@
+# Local end-to-end run: no GitHub token, no Port account, no Confluent Cloud.
+name: live-events-to-port
+
+x-app-env: &app-env
+  KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+  SCHEMA_REGISTRY_URL: http://schema-registry:8081
+  LOG_LEVEL: INFO
+
+services:
+  kafka:
+    image: confluentinc/cp-kafka:7.7.1
+    environment:
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://kafka:29092,CONTROLLER://kafka:29093,PLAINTEXT_HOST://0.0.0.0:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:29093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+    ports: ["9092:9092"]
+    healthcheck:
+      test: ["CMD", "kafka-topics", "--bootstrap-server", "kafka:29092", "--list"]
+      interval: 5s
+      retries: 30
+
+  topics:
+    image: confluentinc/cp-kafka:7.7.1
+    depends_on: { kafka: { condition: service_healthy } }
+    entrypoint: ["bash", "-c"]
+    command:
+      - |
+        set -e
+        for t in github.repository.v1 github.pull_request.v1 github.workflow_run.v1; do
+          kafka-topics --bootstrap-server kafka:29092 --create --if-not-exists --topic $$t \
+            --partitions 3 --replication-factor 1 --config cleanup.policy=compact
+        done
+        kafka-topics --bootstrap-server kafka:29092 --create --if-not-exists \
+          --topic github.dlq.v1 --partitions 1 --replication-factor 1 \
+          --config retention.ms=1209600000
+
+  schema-registry:
+    image: confluentinc/cp-schema-registry:7.7.1
+    depends_on: { kafka: { condition: service_healthy } }
+    environment:
+      SCHEMA_REGISTRY_HOST_NAME: schema-registry
+      SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: kafka:29092
+      SCHEMA_REGISTRY_LISTENERS: http://0.0.0.0:8081
+    ports: ["8081:8081"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8081/subjects"]
+      interval: 5s
+      retries: 30
+
+  mock-github:
+    image: python:3.11-slim-bookworm
+    working_dir: /work
+    command: ["python", "stubs/mock_github.py"]
+    environment: { FIXTURES_DIR: /work/fixtures/github, MOCK_GITHUB_POLL_INTERVAL: "5" }
+    volumes: ["./stubs:/work/stubs:ro", "./fixtures:/work/fixtures:ro"]
+
+  mock-port:
+    image: python:3.11-slim-bookworm
+    working_dir: /work
+    command: ["python", "stubs/mock_port.py"]
+    # Every 5th upsert gets a 429 so the retry path runs.
+    environment: { MOCK_PORT_FAIL_EVERY: "5" }
+    volumes: ["./stubs:/work/stubs:ro"]
+    ports: ["8080:8080"]
+
+  poller:
+    build: .
+    image: live-events-to-port:local
+    command: ["live_events_to_port.poller"]
+    depends_on:
+      topics: { condition: service_completed_successfully }
+      schema-registry: { condition: service_healthy }
+      mock-github: { condition: service_started }
+    environment:
+      <<: *app-env
+      GITHUB_ORG: acme
+      GITHUB_API_URL: http://mock-github:8090
+      GITHUB_TOKEN: local-fake-token
+      POLL_INTERVAL_SECONDS: "5"
+      BACKFILL_DAYS: "36500"
+      AVRO_AUTO_REGISTER: "true"
+    volumes: ["poller-data:/data"]
+
+  sink:
+    image: live-events-to-port:local
+    command: ["live_events_to_port.sink"]
+    depends_on:
+      poller: { condition: service_started }
+      mock-port: { condition: service_started }
+    environment:
+      <<: *app-env
+      PORT_BASE_URL: http://mock-port:8080
+      PORT_CLIENT_ID: local-client
+      PORT_CLIENT_SECRET: local-secret
+      RETRY_BASE_SECONDS: "0.2"
+
+volumes:
+  poller-data:
