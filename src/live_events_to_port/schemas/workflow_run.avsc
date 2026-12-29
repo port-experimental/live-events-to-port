@@ -1,0 +1,77 @@
+{
+  "type": "record",
+  "name": "WorkflowRun",
+  "namespace": "io.example.github.v1",
+  "doc": "Latest known state of a GitHub Actions workflow run. Kafka key: Port identifier (owner/name/actions/runs/id).",
+  "fields": [
+    {
+      "name": "repository",
+      "type": "string"
+    },
+    {
+      "name": "id",
+      "type": "long"
+    },
+    {
+      "name": "name",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    },
+    {
+      "name": "run_number",
+      "type": "int"
+    },
+    {
+      "name": "run_attempt",
+      "type": "int",
+      "default": 1
+    },
+    {
+      "name": "event",
+      "type": "string"
+    },
+    {
+      "name": "status",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    },
+    {
+      "name": "conclusion",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    },
+    {
+      "name": "head_branch",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    },
+    {
+      "name": "head_sha",
+      "type": "string"
+    },
+    {
+      "name": "html_url",
+      "type": "string"
+    },
+    {
+      "name": "created_at",
+      "type": "string"
+    },
+    {
+      "name": "updated_at",
+      "type": "string"
+    }
+  ]
+}

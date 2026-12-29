@@ -1,0 +1,81 @@
+{
+  "type": "record",
+  "name": "PullRequest",
+  "namespace": "io.example.github.v1",
+  "doc": "Latest known state of a pull request. Kafka key: Port identifier (owner/name/pull/number).",
+  "fields": [
+    {
+      "name": "repository",
+      "type": "string",
+      "doc": "owner/name"
+    },
+    {
+      "name": "number",
+      "type": "int"
+    },
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "state",
+      "type": {
+        "type": "enum",
+        "name": "PullRequestState",
+        "symbols": [
+          "open",
+          "closed"
+        ]
+      }
+    },
+    {
+      "name": "draft",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "name": "author",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    },
+    {
+      "name": "html_url",
+      "type": "string"
+    },
+    {
+      "name": "base_ref",
+      "type": "string"
+    },
+    {
+      "name": "head_ref",
+      "type": "string"
+    },
+    {
+      "name": "created_at",
+      "type": "string"
+    },
+    {
+      "name": "updated_at",
+      "type": "string"
+    },
+    {
+      "name": "closed_at",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    },
+    {
+      "name": "merged_at",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    }
+  ]
+}

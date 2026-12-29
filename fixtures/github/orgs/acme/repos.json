@@ -1,0 +1,41 @@
+[
+  {
+    "id": 1001,
+    "name": "payments-api",
+    "full_name": "acme/payments-api",
+    "html_url": "https://github.com/acme/payments-api",
+    "description": "Example payments-api service",
+    "default_branch": "main",
+    "visibility": "private",
+    "language": "Go",
+    "archived": false,
+    "pushed_at": "2026-12-28T10:14:00Z",
+    "updated_at": "2026-12-28T10:15:00Z"
+  },
+  {
+    "id": 1002,
+    "name": "web-portal",
+    "full_name": "acme/web-portal",
+    "html_url": "https://github.com/acme/web-portal",
+    "description": "Example web-portal service",
+    "default_branch": "main",
+    "visibility": "private",
+    "language": "TypeScript",
+    "archived": false,
+    "pushed_at": "2026-12-27T16:01:30Z",
+    "updated_at": "2026-12-27T16:02:00Z"
+  },
+  {
+    "id": 1003,
+    "name": "legacy-batch",
+    "full_name": "acme/legacy-batch",
+    "html_url": "https://github.com/acme/legacy-batch",
+    "description": "Example legacy-batch service",
+    "default_branch": "main",
+    "visibility": "private",
+    "language": "Java",
+    "archived": true,
+    "pushed_at": "2025-02-28T09:00:00Z",
+    "updated_at": "2025-03-01T09:00:00Z"
+  }
+]

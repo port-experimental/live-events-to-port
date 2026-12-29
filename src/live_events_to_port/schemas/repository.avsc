@@ -1,0 +1,71 @@
+{
+  "type": "record",
+  "name": "Repository",
+  "namespace": "io.example.github.v1",
+  "doc": "Latest known state of a GitHub repository. Kafka key: Port identifier (owner/name, lowercase).",
+  "fields": [
+    {
+      "name": "full_name",
+      "type": "string"
+    },
+    {
+      "name": "name",
+      "type": "string"
+    },
+    {
+      "name": "html_url",
+      "type": "string"
+    },
+    {
+      "name": "description",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    },
+    {
+      "name": "default_branch",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    },
+    {
+      "name": "visibility",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    },
+    {
+      "name": "language",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    },
+    {
+      "name": "archived",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "name": "pushed_at",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null,
+      "doc": "ISO-8601 UTC"
+    },
+    {
+      "name": "updated_at",
+      "type": "string",
+      "doc": "ISO-8601 UTC"
+    }
+  ]
+}

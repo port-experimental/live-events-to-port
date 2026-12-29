@@ -1,0 +1,68 @@
+{
+  "identifier": "githubPullRequest",
+  "title": "GitHub Pull Request",
+  "icon": "Github",
+  "schema": {
+    "properties": {
+      "url": {
+        "title": "URL",
+        "type": "string",
+        "format": "url"
+      },
+      "status": {
+        "title": "Status",
+        "type": "string",
+        "enum": [
+          "open",
+          "closed",
+          "merged"
+        ]
+      },
+      "author": {
+        "title": "Author",
+        "type": "string"
+      },
+      "draft": {
+        "title": "Draft",
+        "type": "boolean"
+      },
+      "baseBranch": {
+        "title": "Base branch",
+        "type": "string"
+      },
+      "headBranch": {
+        "title": "Head branch",
+        "type": "string"
+      },
+      "createdAt": {
+        "title": "Created at",
+        "type": "string",
+        "format": "date-time"
+      },
+      "updatedAt": {
+        "title": "Updated at",
+        "type": "string",
+        "format": "date-time"
+      },
+      "closedAt": {
+        "title": "Closed at",
+        "type": "string",
+        "format": "date-time"
+      },
+      "mergedAt": {
+        "title": "Merged at",
+        "type": "string",
+        "format": "date-time"
+      }
+    },
+    "required": []
+  },
+  "relations": {
+    "repository": {
+      "title": "Repository",
+      "target": "githubRepository",
+      "required": false,
+      "many": false
+    }
+  }
+}
