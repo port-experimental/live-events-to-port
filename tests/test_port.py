@@ -147,3 +147,11 @@ def test_network_error_is_retryable():
     with pytest.raises(PortError) as err:
         port.upsert("bp", ENTITY)
     assert err.value.retryable and err.value.status is None
+
+
+def test_apply_blueprints_honors_overrides():
+    from port.apply_blueprints import load_blueprint
+
+    bp = load_blueprint("githubPullRequest", "customPr", "customRepo")
+    assert bp["identifier"] == "customPr"
+    assert bp["relations"]["repository"]["target"] == "customRepo"

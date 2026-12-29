@@ -110,9 +110,12 @@ make lint test
    PORT_CLIENT_ID=... PORT_CLIENT_SECRET=... python port/apply_blueprints.py
    ```
 
-   The default identifiers (`githubRepository`, ...) may already exist if you use Port's
-   GitHub integration. Override with `PORT_BLUEPRINT_*` to write elsewhere, or keep them
-   to enrich the same entities.
+   The default identifiers (`githubRepository`, ...) collide with Port's GitHub
+   integration, which uses different entity identifiers (for example, repo `name`
+   rather than `owner/name`), so sharing them would create duplicate entities. Set
+   `PORT_BLUEPRINT_REPOSITORY`, `PORT_BLUEPRINT_PULL_REQUEST` and
+   `PORT_BLUEPRINT_WORKFLOW_RUN` for both `apply_blueprints.py` and the sink if you
+   already run Port's GitHub integration.
 
 3. **GitHub App**: create an org-owned App with read-only Metadata, Pull requests and
    Actions permissions, no webhook, and install it on the org.
