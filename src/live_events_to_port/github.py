@@ -65,14 +65,17 @@ class AppInstallationToken:
             self._key,
             algorithm="RS256",
         )
-        resp = self._http.post(
-            self._url,
-            headers={
-                "Authorization": f"Bearer {app_jwt}",
-                "Accept": "application/vnd.github+json",
-                "X-GitHub-Api-Version": API_VERSION,
-            },
-        )
+        try:
+            resp = self._http.post(
+                self._url,
+                headers={
+                    "Authorization": f"Bearer {app_jwt}",
+                    "Accept": "application/vnd.github+json",
+                    "X-GitHub-Api-Version": API_VERSION,
+                },
+            )
+        except httpx.TransportError as exc:
+            raise GitHubError(f"installation token request failed: {exc}") from exc
         if resp.status_code != 201:
             raise GitHubError(f"installation token request failed: {resp.status_code}")
         body = resp.json()

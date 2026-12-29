@@ -246,3 +246,18 @@ def test_app_installation_token_is_cached_until_near_expiry():
     assert tok() == "ghs_1"
     now["t"] = expiry - 200
     assert tok() == "ghs_2"
+
+
+def test_app_installation_token_network_error_raises_github_error():
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    pem = key.private_bytes(
+        serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()
+    ).decode()
+
+    def handler(req):
+        raise httpx.ConnectError("transient network failure")
+
+    http = httpx.Client(transport=httpx.MockTransport(handler))
+    tok = AppInstallationToken("https://api.github.com", "123", "42", pem, http)
+    with pytest.raises(GitHubError):
+        tok()
