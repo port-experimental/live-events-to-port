@@ -1,0 +1,74 @@
+[
+  {
+    "id": 5042,
+    "number": 42,
+    "title": "Add idempotency keys to refunds",
+    "state": "open",
+    "draft": false,
+    "user": {
+      "login": "dev-0"
+    },
+    "html_url": "https://github.com/acme/payments-api/pull/42",
+    "base": {
+      "ref": "main",
+      "repo": {
+        "full_name": "acme/payments-api"
+      }
+    },
+    "head": {
+      "ref": "feature/42"
+    },
+    "created_at": "2026-12-20T08:00:00Z",
+    "updated_at": "2026-12-28T10:10:00Z",
+    "closed_at": null,
+    "merged_at": null
+  },
+  {
+    "id": 5041,
+    "number": 41,
+    "title": "Bump TLS config",
+    "state": "closed",
+    "draft": false,
+    "user": {
+      "login": "dev-2"
+    },
+    "html_url": "https://github.com/acme/payments-api/pull/41",
+    "base": {
+      "ref": "main",
+      "repo": {
+        "full_name": "acme/payments-api"
+      }
+    },
+    "head": {
+      "ref": "feature/41"
+    },
+    "created_at": "2026-12-20T08:00:00Z",
+    "updated_at": "2026-12-27T12:00:00Z",
+    "closed_at": "2026-12-27T12:00:00Z",
+    "merged_at": "2026-12-27T12:00:00Z"
+  },
+  {
+    "id": 5040,
+    "number": 40,
+    "title": "WIP: ledger export",
+    "state": "open",
+    "draft": true,
+    "user": {
+      "login": "dev-1"
+    },
+    "html_url": "https://github.com/acme/payments-api/pull/40",
+    "base": {
+      "ref": "main",
+      "repo": {
+        "full_name": "acme/payments-api"
+      }
+    },
+    "head": {
+      "ref": "feature/40"
+    },
+    "created_at": "2026-12-20T08:00:00Z",
+    "updated_at": "2026-12-26T09:30:00Z",
+    "closed_at": null,
+    "merged_at": null
+  }
+]

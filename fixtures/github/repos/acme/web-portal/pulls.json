@@ -1,0 +1,26 @@
+[
+  {
+    "id": 6007,
+    "number": 7,
+    "title": "Fix login redirect",
+    "state": "closed",
+    "draft": false,
+    "user": {
+      "login": "dev-1"
+    },
+    "html_url": "https://github.com/acme/web-portal/pull/7",
+    "base": {
+      "ref": "main",
+      "repo": {
+        "full_name": "acme/web-portal"
+      }
+    },
+    "head": {
+      "ref": "feature/7"
+    },
+    "created_at": "2026-12-20T08:00:00Z",
+    "updated_at": "2026-12-27T15:00:00Z",
+    "closed_at": "2026-12-27T15:00:00Z",
+    "merged_at": null
+  }
+]
