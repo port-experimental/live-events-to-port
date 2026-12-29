@@ -35,6 +35,7 @@ class Endpoint:
     items_key: str | None
     paging: str  # "all" | "until_older" (sorted by updated desc) | "first_page"
     ts: Callable[[dict], str] = field(compare=False)
+    seen_id: Callable[[dict], object] = field(default=lambda item: item["id"], compare=False)
 
 
 def _updated(item: dict) -> str:
@@ -43,6 +44,10 @@ def _updated(item: dict) -> str:
 
 def _repo_ts(item: dict) -> str:
     return max(item["updated_at"], item.get("pushed_at") or "")
+
+
+def _run_seen_id(item: dict) -> str:
+    return f"{item['id']}:{item.get('status')}:{item.get('conclusion')}"
 
 
 def repos_endpoint(org: str) -> Endpoint:
@@ -77,29 +82,34 @@ def repo_endpoints(full_name: str) -> list[Endpoint]:
             "workflow_runs",
             "first_page",
             _updated,
+            _run_seen_id,
         ),
     ]
 
 
-def select_new(items: list[dict], ts, since: str | None, seen: set) -> tuple[list[dict], bool]:
+def select_new(
+    items: list[dict], ts, since: str | None, seen: set, seen_id=lambda item: item["id"]
+) -> tuple[list[dict], bool]:
     """Items changed after the cursor, and whether an already-delivered item was seen."""
     fresh, reached_old = [], False
     for item in items:
         t = ts(item)
-        if since is None or t > since or (t == since and item["id"] not in seen):
+        if since is None or t > since or (t == since and seen_id(item) not in seen):
             fresh.append(item)
         else:
             reached_old = True
     return fresh, reached_old
 
 
-def advance(since: str | None, seen: set, delivered: list[dict], ts) -> tuple[str | None, set]:
+def advance(
+    since: str | None, seen: set, delivered: list[dict], ts, seen_id=lambda item: item["id"]
+) -> tuple[str | None, set]:
     if not delivered:
         return since, seen
     newest = max(ts(i) for i in delivered)
     if since is not None and newest < since:
         return since, seen
-    ids = {i["id"] for i in delivered if ts(i) == newest}
+    ids = {seen_id(i) for i in delivered if ts(i) == newest}
     return newest, (ids | seen) if newest == since else ids
 
 
@@ -182,7 +192,7 @@ class Poller:
             if ep.kind is REPOSITORY and allowed is not None:
                 items = [i for i in items if i.get("full_name", "").lower() in allowed]
             listed += items
-            new, reached_old = select_new(items, ep.ts, since, seen)
+            new, reached_old = select_new(items, ep.ts, since, seen, ep.seen_id)
             fresh += new
             if ep.paging == "first_page" or (ep.paging == "until_older" and reached_old):
                 break
@@ -202,7 +212,7 @@ class Poller:
             delivered.append(item)
         self.flush()  # raises if any record wasn't acknowledged: cursor stays put
 
-        since, seen = advance(since, seen, delivered, ep.ts)
+        since, seen = advance(since, seen, delivered, ep.ts, ep.seen_id)
         self.checkpoints.put(ep.key, {"etag": first_etag, "since": since, "seen": sorted(seen)})
         if ep.kind is REPOSITORY and not self.explicit_repos:
             self.repos = sorted(i["full_name"] for i in listed if not i.get("archived"))

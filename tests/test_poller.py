@@ -111,6 +111,19 @@ def test_same_timestamp_new_id_is_not_lost(tmp_path, gh_fixture):
     assert sink.records == ["acme/payments-api/pull/43"]
 
 
+def test_same_second_workflow_run_status_change_is_emitted(tmp_path, gh_fixture):
+    ep = repo_endpoints("acme/payments-api")[1]
+    runs = gh_fixture("repos/acme/payments-api/actions/runs")["workflow_runs"]
+    in_prog = dict(runs[1], status="in_progress", conclusion=None)
+    done = dict(runs[1], status="completed", conclusion="success")
+    gh = FakeGitHub({ep.path: Page(200, {"workflow_runs": [in_prog]}, '"r1"', None, None)})
+    sink = Sink()
+    poller = make_poller(gh, tmp_path, sink)
+    assert poller.poll(ep) == 1
+    gh.pages[ep.path] = Page(200, {"workflow_runs": [done]}, '"r2"', None, None)
+    assert poller.poll(ep) == 1
+
+
 def test_failed_delivery_keeps_cursor(tmp_path, gh_fixture):
     gh = FakeGitHub({PULLS: pulls_page(gh_fixture)})
     with pytest.raises(DeliveryError):
